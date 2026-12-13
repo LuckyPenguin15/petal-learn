@@ -13,6 +13,16 @@ ok(p.cards.length === 60, `parsed 60 cards (${p.cards.length})`)
 ok(detectSeparators('a - b\nc - d\ne - f').colSep === ' - ', 'dash separator detected')
 ok(detectSeparators('a,b\nc,d').colSep === ',', 'comma detected')
 ok(detectSeparators('a:b;c:d;e:f').rowSep === ';', 'semicolon rows detected')
+{
+  const qc = parseText(readFileSync(new URL('./quizlet-copy.txt', import.meta.url), 'utf8'))
+  const ej = qc.cards.find((c) => c.term.startsWith('Ejercer'))
+  ok(qc.cards.length === 35 && qc.skipped === 0, `copied Quizlet page with blank-line blocks -> ${qc.cards.length} cards`)
+  ok(ej?.term === 'Ejercer (zco->pres. yo)' && ej?.definition === 'to practice a profession', `3-line card kept together (${ej?.term} | ${ej?.definition})`)
+  ok(qc.cards[7].definition === 'prejudice, bias' && qc.cards[34].term === 'el valor', 'commas in definitions preserved')
+  // Same paste with single blank lines and Windows line endings
+  ok(parseText(readFileSync(new URL('./quizlet-copy.txt', import.meta.url), 'utf8').replace(/\n\n\n/g, '\n\n').replace(/\n/g, '\r\n')).cards.length === 35, 'single blank lines + CRLF')
+}
+ok(parseText('a - b\nc - d\n\ne - f\ng - h').cards.length === 4, 'dash pairs with blank lines are not blocks')
 ok(parseText('hablar\nto speak\ncomer\nto eat\nla casa\nthe house').cards.length === 3 && parseText('hablar\nto speak\ncomer\nto eat').cards[1].definition === 'to eat', 'alternating lines (copied set page)')
 ok(parseText('"hola, amigo",hello friend\nadiós,bye').cards[0].term === 'hola, amigo', 'quoted CSV')
 ok(detectLang(p.cards.map((c) => c.term)) === 'es-ES', 'detect Spanish terms')

@@ -19,12 +19,15 @@ export const COL_SEPS: Separator[] = [
 
 /** Term on one line, definition on the next (what you get copying a set page). */
 export const ALT = '\u0000alt'
+/** Cards separated by blank lines; first line is the term, the following lines the definition. */
+export const BLOCK = '\u0000block'
 
 export const ROW_SEPS: Separator[] = [
   { id: 'newline', label: 'New line', value: '\n' },
   { id: 'semicolon', label: 'Semicolon', value: ';' },
   { id: 'blank', label: 'Blank line', value: '\n\n' },
   { id: 'alt', label: 'Alternating lines', value: ALT },
+  { id: 'block', label: 'Blank-line blocks', value: BLOCK },
 ]
 
 export interface ParseResult {
@@ -84,6 +87,8 @@ function scorePair(text: string, rowSep: string, colSep: string) {
   if (rowSep === colSep) return -1
   const rows = splitRows(text, rowSep)
   if (rows.length === 0) return -1
+  // One giant "row" out of a multi-line paste is never the right reading.
+  if (rows.length === 1 && text.split('\n').filter((l) => l.trim()).length > 2) return -1
   let good = 0
   let ambiguous = 0
   for (const r of rows) {
@@ -100,6 +105,13 @@ function scorePair(text: string, rowSep: string, colSep: string) {
 
 export function detectSeparators(raw: string): { colSep: string; rowSep: string } {
   const text = normalizeNewlines(raw).trim()
+  // Copied set pages: each card is a block of lines, blocks separated by blank lines.
+  const blocks = splitBlocks(text)
+  const allLines = blocks.flat()
+  const pairLike = allLines.filter((l) => /\t| [-–—=] /.test(l)).length
+  if (blocks.length >= 2 && pairLike < allLines.length * 0.5 && blocks.filter((b) => b.length >= 2).length >= blocks.length * 0.8) {
+    return { colSep: '\t', rowSep: BLOCK }
+  }
   let best = { colSep: '\t', rowSep: '\n', score: -Infinity }
   const rowCandidates = ['\n', ';', '\n\n']
   const colCandidates = ['\t', ' - ', ' – ', ' — ', ',', ';', ':', ' = ', '=', '|']
@@ -114,6 +126,24 @@ export function detectSeparators(raw: string): { colSep: string; rowSep: string 
   return { colSep: best.colSep, rowSep: best.rowSep }
 }
 
+function splitBlocks(text: string): string[][] {
+  return text
+    .split(/\n[ \t]*\n/)
+    .map((b) => b.split('\n').map((l) => l.trim()).filter(Boolean))
+    .filter((b) => b.length > 0)
+}
+
+/** Join a block's lines: notes in parentheses stay with the line above (e.g. a verb's conjugation hint). */
+function blockToPair(lines: string[]): [string, string] | null {
+  const merged: string[] = []
+  for (const l of lines) {
+    if (merged.length && /^[([]/.test(l)) merged[merged.length - 1] += ' ' + l
+    else merged.push(l)
+  }
+  if (merged.length < 2) return null
+  return [merged[0], merged.slice(1).join(' ')]
+}
+
 export function parseText(raw: string, colSep?: string, rowSep?: string): ParseResult {
   const text = normalizeNewlines(raw).trim()
   if (!text) return { cards: [], colSep: colSep ?? '\t', rowSep: rowSep ?? '\n', skipped: 0 }
@@ -122,6 +152,14 @@ export function parseText(raw: string, colSep?: string, rowSep?: string): ParseR
   const rs = rowSep ?? det.rowSep
   const cards: Card[] = []
   let skipped = 0
+  if (rs === BLOCK) {
+    for (const b of splitBlocks(text)) {
+      const p = b.length === 1 ? splitPair(b[0], cs) : blockToPair(b)
+      if (p) cards.push({ id: uid(), term: p[0], definition: p[1] })
+      else skipped++
+    }
+    return { cards, colSep: cs, rowSep: rs, skipped }
+  }
   if (rs === ALT) {
     const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
     for (let i = 0; i + 1 < lines.length; i += 2) cards.push({ id: uid(), term: lines[i], definition: lines[i + 1] })
