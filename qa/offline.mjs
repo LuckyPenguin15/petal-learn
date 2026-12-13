@@ -1,0 +1,31 @@
+import { chromium } from 'playwright-core'
+import { readFileSync } from 'node:fs'
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] })
+const check = (c, m) => console.log(c ? 'ok  ' : 'FAIL', m)
+// 1. Service worker offline on built site
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+const p = await ctx.newPage()
+await p.goto('http://localhost:4173/')
+await p.fill('#paste', readFileSync('qa/spanish.txt', 'utf8'))
+await p.click('text=Import and start learning')
+await p.waitForSelector('section p[lang]')
+await p.evaluate(() => navigator.serviceWorker.ready)
+await p.reload(); await p.waitForSelector('section p[lang]')
+await ctx.setOffline(true)
+await p.reload(); 
+const ok = await p.waitForSelector('section p[lang]', { timeout: 5000 }).then(() => true).catch(() => false)
+check(ok, 'built site reloads and resumes while offline')
+// 2. single file on file://
+const c2 = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+const q = await c2.newPage()
+const errs = []; q.on('pageerror', (e) => errs.push(String(e)))
+await q.goto('file:///home/user/app/dist-single/index.html')
+await q.fill('#paste', readFileSync('qa/spanish.txt', 'utf8'))
+await q.click('text=Import and start learning')
+const ok2 = await q.waitForSelector('section p[lang]', { timeout: 5000 }).then(() => true).catch(() => false)
+await q.keyboard.press('1'); await q.waitForTimeout(1500)
+await q.reload(); const ok3 = await q.waitForSelector('section p[lang]', { timeout: 5000 }).then(() => true).catch(() => false)
+const font = await q.evaluate(() => document.fonts.check('16px "Plus Jakarta Sans"'))
+check(ok2 && ok3 && errs.length === 0, 'single-file version works from disk and persists after reload')
+check(font, 'font embedded')
+await browser.close()

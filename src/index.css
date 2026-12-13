@@ -1,0 +1,147 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme='dark'] {
+  --page: #0d0d0d;
+  --card: #1c1c1c;
+  --surface: #242424;
+  --field: #121212;
+  --line: #3a3a3a;
+  --hover: #2c2c2c;
+  --fg: #fafafa;
+  --muted: #b0b0b0;
+  --accent: #ffb8dc;
+  --accent-hover: #ffa3d1;
+  --accent-ink: #ffb8dc; /* pink used for text/icons on neutral surfaces */
+  --accent-soft: #35232d;
+  --good: #86ddb5;
+  --bad: #ff928f;
+  --good-soft: rgba(134, 221, 181, 0.08);
+  --bad-soft: rgba(255, 146, 143, 0.08);
+  --track: #2e2e2e;
+  --on-accent: #1a0f15;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --overlay: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --page: #fafafa;
+  --card: #ffffff;
+  --surface: #f3f3f3;
+  --field: #f7f7f7;
+  --line: #dedede;
+  --hover: #f5f5f5;
+  --fg: #171717;
+  --muted: #696969;
+  --accent: #ffb8dc;
+  --accent-hover: #ffa3d1;
+  --accent-ink: #b03a72; /* deeper pink for AA contrast on white */
+  --accent-soft: #fff0f7;
+  --good: #21875b;
+  --bad: #d94f58;
+  --good-soft: rgba(33, 135, 91, 0.06);
+  --bad-soft: rgba(217, 79, 88, 0.06);
+  --track: #e6e6e6;
+  --on-accent: #2a1220;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.02);
+  --overlay: rgba(23, 23, 23, 0.35);
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-page text-fg font-sans antialiased;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 font-semibold transition-colors duration-200 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40;
+    color: var(--on-accent);
+    height: 44px;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 font-semibold text-fg transition-colors duration-200 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40;
+    height: 40px;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line px-4 font-semibold text-fg transition-colors duration-200 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40;
+    height: 40px;
+  }
+  .icon-btn {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-full text-fg transition-colors duration-200 hover:bg-hover;
+  }
+  .field {
+    @apply w-full rounded-lg border-2 border-line bg-field px-4 text-fg outline-none transition-colors duration-200 placeholder:text-muted focus:border-accent;
+  }
+  .panel {
+    @apply rounded-xl border border-line/60 bg-card;
+    box-shadow: var(--shadow);
+  }
+  .label {
+    @apply text-sm font-semibold text-muted;
+  }
+}
+
+/* Streak flame flicker */
+@keyframes flicker {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.04, 0.97) rotate(-2deg); }
+  50% { transform: scale(0.97, 1.05) rotate(1.5deg); }
+  75% { transform: scale(1.03, 0.98) rotate(-1deg); }
+}
+.flame { animation: flicker 1.1s ease-in-out infinite; transform-origin: 50% 85%; }
+
+@keyframes pop {
+  0% { transform: scale(0.85); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.pop { animation: pop 250ms ease-out; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.shake { animation: shake 250ms ease-in-out; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fade-up 220ms ease-out both; }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade-in { animation: fade-in 180ms ease-out both; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 0.9s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

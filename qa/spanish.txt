@@ -1,0 +1,60 @@
+hablar	to speak
+comer	to eat
+vivir	to live
+la biblioteca	the library
+el estudiante	the student
+la canción	the song
+el corazón	the heart
+mañana	tomorrow
+el niño	the boy
+la niña	the girl
+el año	the year
+¿Cómo estás?	How are you?
+¡Qué bueno!	How great!
+el árbol	the tree
+la lección	the lesson
+el lápiz	the pencil
+el miércoles	Wednesday
+el sábado	Saturday
+la música	the music
+fácil	easy
+difícil	difficult
+rápido	fast
+el teléfono	the telephone
+la película	the movie
+el médico	the doctor
+la ciudad	the city
+el pingüino	the penguin
+la vergüenza	shame
+el cumpleaños	the birthday
+la montaña	the mountain
+el español	Spanish (language)
+el inglés	English (language)
+también	also
+después	after
+aquí	here
+allí	there
+más	more
+el país	the country
+la habitación	the room
+el jardín	the garden
+la mujer	the woman
+el hombre	the man
+el perro	the dog
+el gato	the cat
+la casa	the house
+el agua	the water
+la comida	the food
+el desayuno	breakfast
+el almuerzo	lunch
+la cena	dinner
+los estereotipos	stereotypes
+la clase baja/media/alta	lower/middle/upper class
+la sociedad	society
+el trabajo	work
+la escuela	school
+el lunes	Monday
+pequeño	small
+grande	big
+cansado	tired
+el autobús	the bus
